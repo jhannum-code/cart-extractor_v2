@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cart Extractor — Install · Ninja Transfers</title>
+<template id="__bundler_thumbnail">
+  <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#233ABD"/>
+        <stop offset="100%" stop-color="#0D1B4F"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" rx="32" fill="url(#bg)"/>
+    <!-- shuriken / ninja star -->
+    <g transform="translate(120 120)">
+      <path d="M0 -60 L15 -18 L60 -22 L26 8 L48 50 L0 28 L-48 50 L-26 8 L-60 -22 L-15 -18 Z"
+            fill="#00C5FF" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+      <circle r="7" fill="#0D1B4F"/>
+    </g>
+  </svg>
+</template>
+<link rel="stylesheet" href="components/components.css">
+<style>
+  :root {
+    --page-bg: var(--nt-bg);          /* #F1F1F1 */
+    --surface: var(--nt-paper);       /* #FFFFFF */
+    --surface-sunken: var(--nt-bg-sunken); /* #F7F7F8 */
+    --ink: var(--nt-ink);
+    --ink-muted: var(--nt-ink-muted);
+    --ink-soft: var(--nt-ink-soft);
+    --line: var(--nt-line);
+    --line-strong: var(--nt-line-strong);
+    --brand: var(--nt-blue);          /* #00C5FF */
+    --brand-cta: var(--nt-blue-cta);  /* #019AFF */
+    --brand-deep: var(--nt-darkblue); /* #003DA6 */
+    --mono: var(--nt-font-mono);
+    --textarea-bg: #FFFFFF;
+    --textarea-bg-focus: #FCFEFF;
+    --code-tint-bg: #FFFFFF;
+    --shadow-card: var(--nt-shadow-sm);
+    --field-mono-color: var(--nt-ink);
+  }
+
+  /* ============ DARK MODE ============ */
+  html[data-theme="dark"] {
+    --page-bg: #0D1117;
+    --surface: #161B22;
+    --surface-sunken: #1F2630;
+    --ink: #E6EDF3;
+    --ink-muted: #9CA8B5;
+    --ink-soft: #6E7A87;
+    --line: #2A323D;
+    --line-strong: #3A4452;
+    --textarea-bg: #0D1117;
+    --textarea-bg-focus: #0F151D;
+    --code-tint-bg: #1F2630;
+    --shadow-card: 0 6px 18px rgba(0,0,0,0.45);
+    --field-mono-color: #E6EDF3;
+  }
+  html[data-theme="dark"] body { background: var(--page-bg); }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--page-bg); }
+  body {
+    color: var(--ink);
+    font-family: var(--nt-font-body);
+    min-height: 100vh;
+  }
+
+  /* ======================================================
+     HERO — deep-blue band, bold brand chrome
+     ====================================================== */
+  .hero {
+    background: var(--nt-gradient-deep);
+    color: #fff;
+    padding: 28px 24px 64px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    /* subtle radial glow accent — bottom-right */
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 88% 110%, rgba(0,197,255,0.35) 0%, transparent 45%),
+      radial-gradient(circle at 12% -20%, rgba(0,197,255,0.18) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .hero__inner { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; }
+  .hero__topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 56px;
+    gap: 16px;
+  }
+  .hero__topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hero__logo { height: 26px; display: block; }
+
+  /* Theme toggle */
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .theme-toggle__opt {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px; height: 30px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.55);
+    cursor: pointer;
+    transition: background var(--nt-dur-base) var(--nt-ease), color var(--nt-dur-base) var(--nt-ease);
+  }
+  .theme-toggle__opt:hover { color: #fff; }
+  .theme-toggle__opt.is-active {
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22);
+  }
+  .theme-toggle__opt svg { width: 14px; height: 14px; display: block; }
+  .hero__chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.18);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+  .hero__chip::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--brand);
+    box-shadow: 0 0 8px var(--brand);
+  }
+
+  .hero__eyebrow {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--brand);
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-family: var(--nt-font-display);
+    font-weight: 800;
+    font-size: clamp(2.5rem, 6vw, 4.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.031em;
+    color: #fff;
+    max-width: 14ch;
+  }
+  .hero h1 .accent { color: var(--brand); }
+  .hero__lead {
+    margin-top: 22px;
+    font-size: 17px;
+    line-height: 1.55;
+    color: rgba(255,255,255,0.78);
+    max-width: 58ch;
+  }
+  .hero__lead code {
+    font-family: var(--mono);
+    font-size: 0.85em;
+    background: rgba(0,197,255,0.16);
+    color: var(--brand);
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid rgba(0,197,255,0.28);
+  }
+
+  /* ======================================================
+     MAIN LAYOUT — sections sit on a light surface,
+     lifted up over the hero so they overlap the dark band.
+     ====================================================== */
+  main {
+    max-width: 960px;
+    margin: -32px auto 0;
+    padding: 0 24px 96px;
+    position: relative;
+    z-index: 2;
+  }
+
+  section { margin-bottom: 28px; }
+  section:last-of-type { margin-bottom: 0; }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .section-num {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: var(--brand-cta);
+    color: #fff;
+    display: grid; place-items: center;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: 0.02em;
+    box-shadow: 0 6px 18px rgba(1,154,255,0.28);
+    flex-shrink: 0;
+  }
+  .section-num--deep {
+    background: var(--ink);
+    color: var(--surface);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+  }
+  .section-head h2 {
+    font-family: var(--nt-font-display);
+    font-weight: 800;
+    font-size: 28px;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .section-head__lead {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--ink-muted);
+    margin-top: 4px;
+  }
+
+  /* card / panel */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+  .panel__body { padding: 24px; }
+
+  /* ======================================================
+     SECTION 01 — Install bookmarklet
+     ====================================================== */
+  .install-row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 24px;
+    align-items: center;
+    padding: 24px;
+    background: #FFFFFF;
+    border: 1.5px dashed rgba(1,154,255,0.45);
+    border-radius: 14px;
+    /* keep this card light even in dark mode — it's the primary CTA island */
+    color: var(--nt-ink);
+  }
+  .install-row .install-hint { color: var(--nt-ink-muted); }
+  .install-row .install-hint strong { color: var(--nt-ink); }
+  .install-row .install-hint code {
+    background: var(--nt-bg-sunken);
+    border-color: var(--nt-line);
+  }
+  .bookmarklet {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--brand-cta);
+    color: #fff;
+    padding: 16px 26px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-family: var(--nt-font-body);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0;
+    cursor: grab;
+    transition: background var(--nt-dur-base) var(--nt-ease),
+                box-shadow var(--nt-dur-base) var(--nt-ease),
+                transform var(--nt-dur-fast) var(--nt-ease);
+    user-select: none;
+    box-shadow: 0 8px 22px rgba(1,154,255,0.32), inset 0 -2px 0 rgba(0,0,0,0.08);
+    border: none;
+    white-space: nowrap;
+  }
+  .bookmarklet:hover {
+    background: var(--nt-action-hover);
+    box-shadow: 0 12px 28px rgba(1,154,255,0.38), inset 0 -2px 0 rgba(0,0,0,0.1);
+    transform: translateY(-1px);
+  }
+  .bookmarklet:active { cursor: grabbing; transform: translateY(0); }
+  .bookmarklet__shuriken {
+    width: 18px; height: 18px;
+    flex-shrink: 0;
+  }
+  .bookmarklet__drag-hint {
+    display: inline-flex;
+    margin-left: 6px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.18);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .install-hint {
+    font-size: 14px;
+    color: var(--ink-muted);
+    line-height: 1.6;
+  }
+  .install-hint strong { color: var(--ink); font-weight: 700; }
+  .install-hint code {
+    font-family: var(--mono);
+    background: var(--surface-sunken);
+    border: 1px solid var(--line);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.86em;
+    color: var(--brand-cta);
+  }
+
+  /* manual code block (the fallback "copy the URL" path) */
+  .alt-install {
+    margin-top: 18px;
+    padding: 16px 18px;
+    background: var(--surface-sunken);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--brand);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--ink-muted);
+    line-height: 1.6;
+  }
+  .alt-install strong { color: var(--ink); font-weight: 700; }
+  .alt-install code {
+    font-family: var(--mono);
+    background: var(--code-tint-bg);
+    border: 1px solid var(--line);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.92em;
+    color: var(--brand-cta);
+  }
+  .alt-install__actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .code-block {
+    margin-top: 12px;
+    background: #0D1B4F;
+    color: #B8EFFF;
+    border: 1px solid #1d2a6b;
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.55;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 220px;
+    overflow-y: auto;
+    display: none;
+  }
+  .code-block::-webkit-scrollbar { width: 8px; height: 8px; }
+  .code-block::-webkit-scrollbar-thumb { background: #1d2a6b; border-radius: 4px; }
+
+  /* utility buttons */
+  .btn {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
+    padding: 8px 14px;
+    font-family: var(--nt-font-body);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all var(--nt-dur-base) var(--nt-ease);
+    line-height: 1.2;
+  }
+  .btn:hover { border-color: var(--brand-cta); color: var(--brand-cta); }
+  .btn.copied { color: #fff; border-color: var(--nt-success); background: var(--nt-success); }
+
+  .btn--primary {
+    background: var(--brand-cta);
+    color: #fff;
+    border-color: var(--brand-cta);
+  }
+  .btn--primary:hover { background: var(--nt-action-hover); border-color: var(--nt-action-hover); color: #fff; }
+
+  /* ======================================================
+     SECTION 02 — Steps
+     ====================================================== */
+  ol.steps { list-style: none; counter-reset: step; padding: 0; }
+  ol.steps > li {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 18px;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  ol.steps > li:last-child { border-bottom: none; }
+  ol.steps > li::before {
+    content: counter(step, decimal-leading-zero);
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--surface-sunken);
+    border: 1.5px solid var(--brand-cta);
+    color: var(--brand-cta);
+    display: grid; place-items: center;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+  }
+  ol.steps code, p code {
+    font-family: var(--mono);
+    background: var(--surface-sunken);
+    border: 1px solid var(--line);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--brand-cta);
+    font-size: 0.85em;
+  }
+  ol.steps strong { font-weight: 700; }
+
+  .under-hood {
+    margin-top: 16px;
+    padding: 16px 18px;
+    background: var(--surface-sunken);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--ink);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--ink-muted);
+    line-height: 1.65;
+  }
+  .under-hood strong { color: var(--ink); font-weight: 700; }
+  .under-hood code {
+    font-family: var(--mono);
+    background: var(--code-tint-bg);
+    border: 1px solid var(--line);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--brand-cta);
+    font-size: 0.92em;
+  }
+
+  /* ======================================================
+     SECTION 03 — Manual fallback
+     ====================================================== */
+  .fallback {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+  .fallback__head {
+    padding: 14px 20px;
+    background: var(--surface-sunken);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .fallback__title {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .fallback__title::before {
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    background: var(--brand-cta);
+  }
+  .fallback__count {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  textarea#jsonInput {
+    width: 100%;
+    min-height: 220px;
+    background: var(--textarea-bg);
+    border: none;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 18px 20px;
+    resize: vertical;
+    line-height: 1.55;
+    outline: none;
+    display: block;
+  }
+  textarea#jsonInput::placeholder { color: var(--ink-soft); }
+  textarea#jsonInput:focus { background: var(--textarea-bg-focus); }
+  .controls {
+    display: flex;
+    gap: 8px;
+    padding: 12px 20px;
+    border-top: 1px solid var(--line);
+    background: var(--surface-sunken);
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  /* results */
+  #fallback-results { padding: 0; }
+  .fallback-results.has-items { border-top: 1px solid var(--line); }
+  .item-card { border-bottom: 1px solid var(--line); background: var(--surface); }
+  .item-card:last-child { border-bottom: none; }
+  .item-head {
+    padding: 12px 20px;
+    background: var(--surface-sunken);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+  }
+  .item-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--brand-cta);
+    color: #fff;
+    display: grid; place-items: center;
+    font-weight: 800;
+    font-size: 13px;
+  }
+  .item-title {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .item-status {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--nt-n-200);
+    color: var(--ink-muted);
+  }
+  .item-status.success { background: var(--nt-success-bg); color: #0e5a3a; }
+  .item-status.partial { background: var(--nt-warning-bg); color: #7a3a00; }
+  .item-status.fail    { background: var(--nt-danger-bg);  color: #8a0d1d; }
+
+  .field {
+    padding: 12px 20px;
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 18px;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+    align-items: start;
+  }
+  .item-card .field:last-child { border-bottom: none; }
+  .field-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+    line-height: 1.4;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .field-label > div { word-break: break-word; }
+  .copy-btn {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    color: var(--ink-muted);
+    padding: 4px 10px;
+    font-family: var(--nt-font-body);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all var(--nt-dur-base) var(--nt-ease);
+  }
+  .copy-btn:hover { color: var(--brand-cta); border-color: var(--brand-cta); }
+  .copy-btn.copied { color: #fff; background: var(--nt-success); border-color: var(--nt-success); }
+
+  .field-value {
+    word-break: break-all;
+    line-height: 1.55;
+    color: var(--field-mono-color);
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  .field-value.empty {
+    color: var(--nt-danger);
+    font-style: italic;
+    opacity: 0.85;
+    font-family: var(--nt-font-body);
+  }
+  .field-value.url a {
+    color: var(--brand-cta);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(1,154,255,0.35);
+  }
+  .field-value.url a:hover { border-bottom-color: var(--brand-cta); }
+  .field-value__row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .field-value__row .copy-btn { font-family: var(--nt-font-body); }
+
+  /* ======================================================
+     FOOTER
+     ====================================================== */
+  .footer-note {
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--ink-soft);
+    line-height: 1.7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .footer-note code {
+    font-family: var(--mono);
+    background: var(--code-tint-bg);
+    border: 1px solid var(--line);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--brand-cta);
+    font-size: 0.92em;
+  }
+  .footer-note__internal {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface-sunken);
+    border: 1px solid var(--line);
+    color: var(--ink-muted);
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* Status pill dark-mode overrides — lift contrast on dark surface */
+  html[data-theme="dark"] .item-status { background: rgba(255,255,255,0.06); color: var(--ink-muted); }
+  html[data-theme="dark"] .item-status.success { background: rgba(33,175,112,0.16); color: #6EE2A9; }
+  html[data-theme="dark"] .item-status.partial { background: rgba(242,119,8,0.16);  color: #FFB36B; }
+  html[data-theme="dark"] .item-status.fail    { background: rgba(255,57,76,0.16);  color: #FF7A87; }
+
+  /* err-banner contrast in dark */
+  html[data-theme="dark"] .err-banner { background: rgba(255,57,76,0.12); color: #FF7A87; }
+  html[data-theme="dark"] .err-banner strong { color: #FFA8B0; }
+  .err-banner {
+    padding: 14px 20px;
+    background: var(--nt-danger-bg);
+    color: #8a0d1d;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    line-height: 1.5;
+    font-weight: 500;
+  }
+  .err-banner strong { color: #6a0a16; font-weight: 800; }
+
+  @media (max-width: 720px) {
+    .install-row { grid-template-columns: 1fr; }
+    .field { grid-template-columns: 1fr; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ======================================================
+     HERO BAND
+     ====================================================== -->
+<header class="hero">
+  <div class="hero__inner">
+    <div class="hero__topbar">
+      <img class="hero__logo" src="brand/logo-horizontal-light.png" alt="Ninja Transfers" />
+      <div class="hero__topbar-right">
+        <div class="theme-toggle" role="group" aria-label="Theme">
+          <button class="theme-toggle__opt is-active" data-theme-value="light" aria-label="Light mode" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+          </button>
+          <button class="theme-toggle__opt" data-theme-value="dark" aria-label="Dark mode" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+        </div>
+        <span class="hero__chip">Internal Tool</span>
+      </div>
+    </div>
+    <div class="hero__eyebrow">Cart Extract · Bookmarklet</div>
+    <h1>Pull cart artwork in <span class="accent">one click.</span></h1>
+    <p class="hero__lead">
+      A one-click bookmarklet that reads the active Shopify cart on
+      <code>ninjatransfers.com</code> and overlays a floating panel with the
+      Upload URL, Width, Height, and Quantity for every line item.
+    </p>
+  </div>
+</header>
+
+<main>
+
+  <!-- =================================================
+       01 — Install the bookmarklet
+       ================================================= -->
+  <section>
+    <div class="section-head">
+      <div class="section-num">01</div>
+      <div>
+        <h2>Install the bookmarklet</h2>
+        <div class="section-head__lead">Drag the button below into your bookmarks bar — that's it.</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel__body">
+        <div class="install-row">
+          <a class="bookmarklet" id="bookmarkletLink" href="#" onclick="return false;">
+            <!-- shuriken / ninja star icon -->
+            <svg class="bookmarklet__shuriken" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2 L13.5 9.5 L21 9 L15 13 L19 20 L12 16 L5 20 L9 13 L3 9 L10.5 9.5 Z" fill="#fff" stroke="rgba(0,0,0,0.15)" stroke-width="0.5" stroke-linejoin="round"/>
+              <circle cx="12" cy="12.5" r="1.6" fill="var(--brand-cta)"/>
+            </svg>
+            Extract Cart
+            <span class="bookmarklet__drag-hint">Drag me</span>
+          </a>
+          <div class="install-hint">
+            <strong>Drag</strong> the blue button into your browser's <strong>bookmarks bar</strong>.
+            If the bar is hidden, press <code>⌘ / Ctrl + Shift + B</code> to show it.
+            Right-click → <em>Bookmark this link</em> also works in most browsers.
+          </div>
+        </div>
+
+        <div class="alt-install">
+          <strong>Can't drag?</strong> Some browsers block <code>javascript:</code> links from being dragged. Create any new bookmark, edit it, and paste the code below into the URL field. Name it <strong>Extract Cart</strong>.
+          <div class="alt-install__actions">
+            <button class="btn btn--primary" id="copyCodeBtn">Copy bookmarklet code</button>
+            <button class="btn" id="showCodeBtn">Show code</button>
+          </div>
+          <pre class="code-block" id="codeBlock"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================
+       02 — Use it on a cart page
+       ================================================= -->
+  <section>
+    <div class="section-head">
+      <div class="section-num">02</div>
+      <div>
+        <h2>Use it on a cart page</h2>
+        <div class="section-head__lead">Run it from any ninjatransfers.com cart-share URL.</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <ol class="steps">
+        <li><div>Open the customer's cart-share link (the <code>/a/cart?cart-token=…</code> URL) in your browser. This loads their cart into your session.</div></li>
+        <li><div>Once the cart page is showing, click the <strong>Extract Cart</strong> bookmark in your bookmarks bar.</div></li>
+        <li><div>A floating panel slides in from the right with each line item's upload URL, width, height, and quantity. Click <strong>Copy CSV</strong> to grab all rows, or copy individual fields.</div></li>
+        <li><div>Press <code>Esc</code> or click <strong>×</strong> to close the panel.</div></li>
+      </ol>
+    </div>
+
+    <div class="under-hood">
+      <strong>What it does under the hood:</strong> Fetches <code>/cart.js</code> from the current ninjatransfers.com session (cookies authenticate the request), parses the JSON, walks every line item's <code>properties</code> looking for <code>_Upload (Vector Files Preferred)</code>, <code>width</code>, <code>height</code>, and <code>qty</code> (with fuzzy key matching), and renders the results inline. No data leaves the browser.
+    </div>
+  </section>
+
+  <!-- =================================================
+       03 — Manual fallback
+       ================================================= -->
+  <section>
+    <div class="section-head">
+      <div class="section-num section-num--deep">03</div>
+      <div>
+        <h2>Manual fallback</h2>
+        <div class="section-head__lead">Already have cart JSON? Paste it to run the same extraction without the bookmarklet.</div>
+      </div>
+    </div>
+
+    <div class="fallback">
+      <div class="fallback__head">
+        <span class="fallback__title">Paste cart JSON</span>
+        <span class="fallback__count" id="charCount">0 chars</span>
+      </div>
+      <textarea id="jsonInput" placeholder='Paste Shopify cart JSON here — or anything containing line items with properties like _Upload (Vector Files Preferred), width, height, qty…'></textarea>
+      <div class="controls">
+        <button class="btn" id="sampleBtn">Load sample</button>
+        <button class="btn" id="clearBtn">Clear</button>
+        <button class="btn" id="copyAllBtn">Copy all (CSV)</button>
+        <button class="btn btn--primary" id="extractBtn">Extract →</button>
+      </div>
+      <div class="fallback-results" id="fallback-results"></div>
+    </div>
+  </section>
+
+  <div class="footer-note">
+    <div>
+      Runs entirely in your browser. Only touches <code>/cart.js</code> on whatever domain you're on (so it won't work from this install page — only from an actual cart page).
+    </div>
+    <span class="footer-note__internal">★ Internal use only</span>
+  </div>
+
+</main>
+
+<!-- ============================================================ -->
+<!-- BOOKMARKLET SOURCE                                           -->
+<!-- This is the code that runs when the bookmarklet is clicked.  -->
+<!-- It's compiled to a single-line javascript: URL below.        -->
+<!-- The floating panel it injects uses the Ninja brand palette.  -->
+<!-- ============================================================ -->
+<script id="bookmarklet-source" type="text/plain">
+(function(){
+  if(window.__ntCartExtractor){window.__ntCartExtractor.refresh();return;}
+  var VECTOR_EXT=['.ai','.eps','.svg','.pdf'];
+  var TOKENS={upload:['upload','vectorfile','artwork','designfile','fileurl','assetfile','asseturl'],width:['width'],height:['height'],qty:['qty','quantity']};
+  var EXACT={upload:['url','file','image','imageurl','asset'],width:['w'],height:['h'],qty:['count','amount','numberofunits']};
+  var LINE_ITEM_KEYS=['lineitems','items','products','orders','order','cart','cartitems','orderitems'];
+  function nk(k){return k.toLowerCase().replace(/[\s_\-()\[\]{}.:/]/g,'');}
+  function matchField(k){var n=nk(k);for(var f in TOKENS){if(EXACT[f].indexOf(n)>-1)return f;for(var i=0;i<TOKENS[f].length;i++)if(n.indexOf(TOKENS[f][i])>-1)return f;}return null;}
+  function walk(node,c){if(node==null)return;if(Array.isArray(node)){node.forEach(function(i){walk(i,c);});return;}if(typeof node==='object'){for(var k in node){var v=node[k];var f=matchField(k);if(f&&v!=null&&typeof v!=='object')c[f].push({key:k,value:v});walk(v,c);}}}
+  function findLineItems(root){var known=[];function sk(n){if(!n||typeof n!=='object')return;if(Array.isArray(n)){n.forEach(sk);return;}for(var k in n){var v=n[k];if(Array.isArray(v)&&LINE_ITEM_KEYS.indexOf(nk(k))>-1&&v.length&&typeof v[0]==='object')known.push(v);sk(v);}}sk(root);if(known.length){return known.reduce(function(a,b){return a.concat(b);},[]);}if(Array.isArray(root)&&root.length&&typeof root[0]==='object')return root;function ds(n){if(!n||typeof n!=='object')return null;if(Array.isArray(n)){if(n.length&&typeof n[0]==='object'){var c={upload:[],width:[],height:[],qty:[]};walk(n[0],c);var h=0;for(var f in c)if(c[f].length)h++;if(h>=2)return n;}for(var i=0;i<n.length;i++){var r=ds(n[i]);if(r)return r;}return null;}for(var k in n){var r=ds(n[k]);if(r)return r;}return null;}var f=ds(root);return f||[root];}
+  function isUrl(v){return typeof v==='string'&&/^https?:\/\//i.test(v);}
+  function isVec(v){if(!isUrl(v))return false;var l=v.toLowerCase().split('?')[0];return VECTOR_EXT.some(function(e){return l.indexOf(e,l.length-e.length)>-1;});}
+  function pickUpload(cs){var u=cs.filter(function(c){return isUrl(c.value);});if(!u.length)return cs.length?cs[0].value:null;var uv=u.filter(function(c){return nk(c.key).indexOf('upload')>-1&&isVec(c.value);})[0];if(uv)return uv.value;var up=u.filter(function(c){return nk(c.key).indexOf('upload')>-1;})[0];if(up)return up.value;var vc=u.filter(function(c){return isVec(c.value);})[0];if(vc)return vc.value;return u[0].value;}
+  function pickNum(cs){for(var i=0;i<cs.length;i++){var v=cs[i].value;if(typeof v==='number')return v;if(typeof v==='string'&&v.trim()!==''&&!isNaN(Number(v)))return Number(v);}return cs.length?cs[0].value:null;}
+  function extractItem(item){var c={upload:[],width:[],height:[],qty:[]};walk(item,c);return{upload:pickUpload(c.upload),width:pickNum(c.width),height:pickNum(c.height),qty:pickNum(c.qty)};}
+  function getTitle(item,fb){if(!item||typeof item!=='object')return fb;var keys=['title','name','product','productname','sku','description'];for(var i=0;i<keys.length;i++){for(var k in item){if(nk(k)===keys[i]&&typeof item[k]==='string'&&item[k].trim())return item[k];}}if(item.id)return'Item '+item.id;return fb;}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function toCSV(rows){var h=['#','Title','Upload (Vector Files Preferred)','Width','Height','Quantity'];function e(v){if(v==null)return'';var s=String(v);return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}var lines=[h.join(',')];rows.forEach(function(r,i){lines.push([i+1,e(r.title),e(r.upload),e(r.width),e(r.height),e(r.qty)].join(','));});return lines.join('\n');}
+
+  var P=document.createElement('div');P.id='__nt_ext_panel';
+  P.innerHTML='<div id="__nt_ext_inner"></div>';
+  var s=document.createElement('style');
+  s.textContent='#__nt_ext_panel{position:fixed;top:20px;right:20px;width:460px;max-height:90vh;background:#ffffff;color:#2B2B2B;font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;font-size:14px;border:1px solid #E4E4E6;border-radius:16px;box-shadow:0 24px 60px rgba(43,43,43,0.18),0 0 0 1px rgba(255,255,255,0.6);z-index:2147483647;overflow:hidden;display:flex;flex-direction:column}#__nt_ext_inner{overflow-y:auto;flex:1}#__nt_ext_panel *{box-sizing:border-box}#__nt_ext_panel .h{padding:14px 18px;border-bottom:1px solid #E4E4E6;background:linear-gradient(135deg,#233ABD 0%,#0D1B4F 100%);color:#fff;display:flex;align-items:center;gap:10px}#__nt_ext_panel .h .t{flex:1;font-weight:800;letter-spacing:0.06em;font-size:12px;text-transform:uppercase;display:flex;align-items:center;gap:8px}#__nt_ext_panel .h .t::before{content:"";width:8px;height:8px;border-radius:50%;background:#00C5FF;box-shadow:0 0 8px #00C5FF}#__nt_ext_panel .h button{background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.25);color:#fff;padding:5px 11px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;border-radius:6px;text-transform:uppercase;letter-spacing:0.06em}#__nt_ext_panel .h button:hover{background:rgba(255,255,255,0.20);border-color:rgba(255,255,255,0.45)}#__nt_ext_panel .h .cp{background:#00C5FF;color:#0D1B4F;border-color:#00C5FF}#__nt_ext_panel .h .cp:hover{background:#7FE2FF;border-color:#7FE2FF}#__nt_ext_panel .h .x{padding:3px 9px;font-size:14px;font-weight:800}#__nt_ext_panel .s{padding:10px 18px;background:#F7F7F8;border-bottom:1px solid #E4E4E6;font-size:12px;color:#5A5B60;font-weight:600}#__nt_ext_panel .s b{color:#019AFF;font-size:14px;font-weight:800}#__nt_ext_panel .it{border-bottom:1px solid #E4E4E6}#__nt_ext_panel .it:last-child{border-bottom:none}#__nt_ext_panel .ih{padding:10px 18px;background:linear-gradient(180deg,#FBFDFF 0%,#F7F7F8 100%);display:flex;align-items:center;gap:10px;border-bottom:1px solid #E4E4E6}#__nt_ext_panel .ih .n{width:24px;height:24px;border-radius:50%;background:#2B2B2B;color:#fff;display:grid;place-items:center;font-weight:800;font-size:11px}#__nt_ext_panel .ih .ti{flex:1;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#2B2B2B}#__nt_ext_panel .ih .st{font-size:10px;padding:3px 9px;border-radius:999px;background:#E4E4E6;color:#5A5B60;text-transform:uppercase;letter-spacing:0.06em;font-weight:800}#__nt_ext_panel .ih .st.ok{background:#DBF4E8;color:#0e5a3a}#__nt_ext_panel .ih .st.pt{background:#FEEEDC;color:#7a3a00}#__nt_ext_panel .ih .st.no{background:#FFE3E6;color:#8a0d1d}#__nt_ext_panel .f{padding:10px 18px;display:grid;grid-template-columns:140px 1fr;gap:12px;border-bottom:1px solid #E4E4E6;font-size:12px;align-items:start}#__nt_ext_panel .it .f:last-child{border-bottom:none}#__nt_ext_panel .fl{color:#717278;text-transform:uppercase;font-size:10px;letter-spacing:0.08em;padding-top:2px;font-weight:800;line-height:1.4;display:flex;flex-direction:column;align-items:flex-start;gap:5px}#__nt_ext_panel .fl > div{word-break:break-word}#__nt_ext_panel .fv{word-break:break-all;line-height:1.5;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#2B2B2B}#__nt_ext_panel .fv.em{color:#FF394C;font-style:italic;opacity:0.85;font-family:inherit}#__nt_ext_panel .fv a{color:#019AFF;text-decoration:none;border-bottom:1px solid rgba(1,154,255,0.3)}#__nt_ext_panel .cb{background:#fff;border:1px solid #CDCED1;color:#5A5B60;padding:3px 8px;font-family:inherit;font-size:10px;font-weight:700;cursor:pointer;border-radius:5px;margin-top:5px;text-transform:uppercase;letter-spacing:0.06em}#__nt_ext_panel .cb:hover{color:#019AFF;border-color:#019AFF}#__nt_ext_panel .cb.cp{color:#fff;background:#21AF70;border-color:#21AF70}#__nt_ext_panel .er{padding:24px 20px;color:#8a0d1d;font-size:13px;line-height:1.6;background:#FFE3E6}#__nt_ext_panel .er b{font-weight:800}#__nt_ext_panel .ld{padding:28px 20px;color:#5A5B60;font-size:13px;font-weight:600;text-align:center}';
+  document.head.appendChild(s);document.body.appendChild(P);
+
+  var inner=P.querySelector('#__nt_ext_inner');
+  function close(){P.remove();s.remove();delete window.__ntCartExtractor;document.removeEventListener('keydown',keyHandler);}
+  function keyHandler(e){if(e.key==='Escape')close();}
+  document.addEventListener('keydown',keyHandler);
+
+  function header(count,found,total){
+    return '<div class="h"><span class="t">Cart Extract</span><button class="rf">Refresh</button><button class="cp">Copy CSV</button><button class="x">×</button></div>'+
+    (count!=null?'<div class="s"><b>'+count+'</b> line item'+(count===1?'':'s')+' · '+found+'/'+total+' fields found</div>':'');
+  }
+  function bindHeader(items){
+    inner.querySelector('.x').onclick=close;
+    inner.querySelector('.rf').onclick=function(){render('<div class="ld">Refreshing…</div>');fetchAndRender();};
+    var cp=inner.querySelector('.cp');
+    cp.onclick=function(){if(!items||!items.length)return;navigator.clipboard.writeText(toCSV(items));cp.textContent='Copied ✓';setTimeout(function(){cp.textContent='Copy CSV';},1400);};
+  }
+  function render(html){inner.innerHTML=html;}
+  function renderItems(items){
+    if(!items.length){render(header()+'<div class="er">No line items found in the cart.</div>');bindHeader([]);return;}
+    var found=items.reduce(function(a,it){return a+[it.upload,it.width,it.height,it.qty].filter(function(v){return v!=null&&v!=='';}).length;},0);
+    var total=items.length*4;
+    var html=header(items.length,found,total);
+    items.forEach(function(it,idx){
+      var f=[it.upload,it.width,it.height,it.qty].filter(function(v){return v!=null&&v!=='';}).length;
+      var cls=f===4?'ok':f===0?'no':'pt';
+      html+='<div class="it"><div class="ih"><span class="n">'+(idx+1)+'</span><span class="ti">'+esc(it.title||'Item '+(idx+1))+'</span><span class="st '+cls+'">'+f+'/4</span></div>';
+      html+=fieldHTML('Upload (Vector Files Preferred)',it.upload,true);
+      html+=fieldHTML('Width',it.width);
+      html+=fieldHTML('Height',it.height);
+      html+=fieldHTML('Quantity',it.qty);
+      html+='</div>';
+    });
+    render(html);
+    bindHeader(items);
+    inner.querySelectorAll('.cb').forEach(function(btn){
+      btn.onclick=function(){var v=btn.getAttribute('data-v');navigator.clipboard.writeText(v);var o=btn.textContent;btn.textContent='✓';btn.classList.add('cp');setTimeout(function(){btn.textContent=o;btn.classList.remove('cp');},1200);};
+    });
+  }
+  function fieldHTML(label,val,isUrl){
+    var labelHTML='<div class="fl"><div>'+label+'</div><button class="cb" data-v="'+esc(label).replace(/"/g,'&quot;')+'">Copy label</button></div>';
+    if(val==null||val===''){return '<div class="f">'+labelHTML+'<div class="fv em">Not found</div></div>';}
+    var html='<div class="f">'+labelHTML+'<div class="fv">';
+    if(isUrl&&typeof val==='string'&&/^https?:\/\//.test(val)){html+='<a href="'+esc(val)+'" target="_blank" rel="noopener">'+esc(val)+'</a>';}
+    else{html+=esc(val);}
+    html+='<br><button class="cb" data-v="'+esc(val).replace(/"/g,'&quot;')+'">Copy value</button>';
+    html+='</div></div>';
+    return html;
+  }
+
+  function fetchAndRender(){
+    fetch('/cart.js',{credentials:'same-origin',headers:{'Accept':'application/json'}}).then(function(r){
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      return r.json();
+    }).then(function(cart){
+      var lineItems=findLineItems(cart);
+      var results=lineItems.map(function(it,i){var ex=extractItem(it);ex.title=getTitle(it,'Item '+(i+1));return ex;});
+      renderItems(results);
+    }).catch(function(err){
+      render(header()+'<div class="er"><b>Could not fetch /cart.js</b><br><br>'+esc(err.message)+'<br><br>Make sure you are on a Shopify storefront page (e.g. <code>ninjatransfers.com/cart</code> or the cart-share URL).</div>');
+      bindHeader([]);
+    });
+  }
+
+  window.__ntCartExtractor={refresh:fetchAndRender,close:close};
+  render('<div class="ld">Fetching cart from this page…</div>');
+  fetchAndRender();
+})();
+</script>
+
+<!-- ============================================================ -->
+<!-- INSTALL PAGE LOGIC                                           -->
+<!-- ============================================================ -->
+<script>
+// Theme toggle — persists to localStorage, respects prefers-color-scheme on first load.
+(function themeToggle(){
+  var KEY = 'nt_cart_extract_theme';
+  var root = document.documentElement;
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch(e){}
+  var initial = stored || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  apply(initial);
+  document.querySelectorAll('.theme-toggle__opt').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var v = btn.getAttribute('data-theme-value');
+      apply(v);
+      try { localStorage.setItem(KEY, v); } catch(e){}
+    });
+  });
+  function apply(v){
+    root.setAttribute('data-theme', v);
+    document.querySelectorAll('.theme-toggle__opt').forEach(function(b){
+      var active = b.getAttribute('data-theme-value') === v;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+})();
+</script>
+
+<script>
+// Build the bookmarklet href from the source block.
+(function buildBookmarklet(){
+  var src = document.getElementById('bookmarklet-source').textContent;
+  var minified = src.replace(/\s*\n\s*/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  var href = 'javascript:' + encodeURIComponent(minified);
+  document.getElementById('bookmarkletLink').setAttribute('href', href);
+  document.getElementById('codeBlock').textContent = href;
+
+  var copyBtn = document.getElementById('copyCodeBtn');
+  var showBtn = document.getElementById('showCodeBtn');
+  var codeBlock = document.getElementById('codeBlock');
+
+  copyBtn.addEventListener('click', function(){
+    codeBlock.style.display = 'block';
+    navigator.clipboard.writeText(href).then(function(){
+      copyBtn.textContent = 'Copied ✓ — now paste into a new bookmark';
+      copyBtn.classList.add('copied');
+      setTimeout(function(){
+        copyBtn.textContent = 'Copy bookmarklet code';
+        copyBtn.classList.remove('copied');
+      }, 2400);
+    });
+  });
+  showBtn.addEventListener('click', function(){
+    var visible = codeBlock.style.display === 'block';
+    codeBlock.style.display = visible ? 'none' : 'block';
+    showBtn.textContent = visible ? 'Show code' : 'Hide code';
+  });
+})();
+
+// =============== Manual fallback extractor (same logic) ==================
+var VECTOR_EXT = ['.ai','.eps','.svg','.pdf'];
+var TOKENS = { upload: ['upload','vectorfile','artwork','designfile','fileurl','assetfile','asseturl'], width: ['width'], height: ['height'], qty: ['qty','quantity'] };
+var EXACT  = { upload: ['url','file','image','imageurl','asset'], width: ['w'], height: ['h'], qty: ['count','amount','numberofunits'] };
+var LINE_ITEM_KEYS = ['lineitems','items','products','orders','order','cart','cartitems','orderitems'];
+
+function nk(k){ return k.toLowerCase().replace(/[\s_\-()\[\]{}.:/]/g, ''); }
+function matchField(rk){ var n=nk(rk); for(var f in TOKENS){ if(EXACT[f].indexOf(n)>-1) return f; for(var i=0;i<TOKENS[f].length;i++) if(n.indexOf(TOKENS[f][i])>-1) return f; } return null; }
+function walk(node, c){ if(node==null) return; if(Array.isArray(node)){ node.forEach(function(i){ walk(i, c); }); return; } if(typeof node==='object'){ for(var k in node){ var v=node[k]; var f=matchField(k); if(f && v!=null && typeof v!=='object') c[f].push({key:k,value:v}); walk(v,c); } } }
+function findLineItems(root){
+  var known=[]; function sk(n){ if(!n||typeof n!=='object') return; if(Array.isArray(n)){ n.forEach(sk); return; } for(var k in n){ var v=n[k]; if(Array.isArray(v) && LINE_ITEM_KEYS.indexOf(nk(k))>-1 && v.length && typeof v[0]==='object') known.push(v); sk(v); } }
+  sk(root); if(known.length) return known.reduce(function(a,b){return a.concat(b);},[]);
+  if(Array.isArray(root) && root.length && typeof root[0]==='object') return root;
+  function ds(n){ if(!n||typeof n!=='object') return null; if(Array.isArray(n)){ if(n.length && typeof n[0]==='object'){ var c={upload:[],width:[],height:[],qty:[]}; walk(n[0], c); var h=0; for(var f in c) if(c[f].length) h++; if(h>=2) return n; } for(var i=0;i<n.length;i++){ var r=ds(n[i]); if(r) return r; } return null; } for(var k in n){ var r=ds(n[k]); if(r) return r; } return null; }
+  var f=ds(root); return f || [root];
+}
+function isUrl(v){ return typeof v==='string' && /^https?:\/\//i.test(v); }
+function isVec(v){ if(!isUrl(v)) return false; var l=v.toLowerCase().split('?')[0]; return VECTOR_EXT.some(function(e){ return l.indexOf(e, l.length - e.length) > -1; }); }
+function pickUpload(cs){ var u=cs.filter(function(c){return isUrl(c.value);}); if(!u.length) return cs.length?cs[0].value:null; var uv=u.filter(function(c){return nk(c.key).indexOf('upload')>-1 && isVec(c.value);})[0]; if(uv) return uv.value; var up=u.filter(function(c){return nk(c.key).indexOf('upload')>-1;})[0]; if(up) return up.value; var vc=u.filter(function(c){return isVec(c.value);})[0]; if(vc) return vc.value; return u[0].value; }
+function pickNum(cs){ for(var i=0;i<cs.length;i++){ var v=cs[i].value; if(typeof v==='number') return v; if(typeof v==='string' && v.trim()!=='' && !isNaN(Number(v))) return Number(v); } return cs.length?cs[0].value:null; }
+function extractItem(item){ var c={upload:[],width:[],height:[],qty:[]}; walk(item, c); return { upload: pickUpload(c.upload), width: pickNum(c.width), height: pickNum(c.height), qty: pickNum(c.qty) }; }
+function getTitle(item, fb){ if(!item||typeof item!=='object') return fb; var keys=['title','name','product','productname','sku','description']; for(var i=0;i<keys.length;i++){ for(var k in item){ if(nk(k)===keys[i] && typeof item[k]==='string' && item[k].trim()) return item[k]; } } if(item.id) return 'Item '+item.id; return fb; }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function toCSV(rows){ var h=['#','Title','Upload (Vector Files Preferred)','Width','Height','Quantity']; function e(v){ if(v==null) return ''; var s=String(v); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; } var lines=[h.join(',')]; rows.forEach(function(r,i){ lines.push([i+1, e(r.title), e(r.upload), e(r.width), e(r.height), e(r.qty)].join(',')); }); return lines.join('\n'); }
+
+var lastResults = [];
+function renderFallback(items){
+  var out = document.getElementById('fallback-results');
+  out.innerHTML = '';
+  if(!items.length){ out.classList.remove('has-items'); return; }
+  out.classList.add('has-items');
+  items.forEach(function(it, idx){
+    var card = document.createElement('div'); card.className = 'item-card';
+    var found = [it.upload, it.width, it.height, it.qty].filter(function(v){ return v!=null && v!==''; }).length;
+    var cls = found===4 ? 'success' : found===0 ? 'fail' : 'partial';
+    card.innerHTML = '<div class="item-head"><span class="item-num">'+(idx+1)+'</span><span class="item-title">'+esc(it.title||'Item '+(idx+1))+'</span><span class="item-status '+cls+'">'+found+'/4</span></div>';
+    card.appendChild(makeFieldRow('Upload (Vector Files Preferred)', it.upload, true));
+    card.appendChild(makeFieldRow('Width', it.width));
+    card.appendChild(makeFieldRow('Height', it.height));
+    card.appendChild(makeFieldRow('Quantity', it.qty));
+    out.appendChild(card);
+  });
+}
+function makeCopyButton(text, label){
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = label;
+  btn.addEventListener('click', function(){
+    navigator.clipboard.writeText(text).then(function(){
+      btn.textContent = 'Copied ✓';
+      btn.classList.add('copied');
+      setTimeout(function(){ btn.textContent = label; btn.classList.remove('copied'); }, 1400);
+    });
+  });
+  return btn;
+}
+function makeFieldRow(label, val, isUrlField){
+  var row = document.createElement('div'); row.className = 'field';
+  var lab = document.createElement('div'); lab.className = 'field-label';
+  var labText = document.createElement('div'); labText.textContent = label; lab.appendChild(labText);
+  lab.appendChild(makeCopyButton(label, 'Copy label'));
+  var v = document.createElement('div');
+  if(val==null || val===''){ v.className = 'field-value empty'; v.textContent = 'Not found'; }
+  else {
+    v.className = 'field-value' + (isUrlField ? ' url' : '');
+    if(isUrlField && isUrl(val)) v.innerHTML = '<a href="'+esc(val)+'" target="_blank" rel="noopener">'+esc(val)+'</a>';
+    else v.textContent = String(val);
+    var rowWrap = document.createElement('div');
+    rowWrap.className = 'field-value__row';
+    // wrap content so the button sits inline below
+    var contentClone = document.createElement('div');
+    contentClone.innerHTML = v.innerHTML;
+    v.innerHTML = '';
+    v.appendChild(contentClone);
+    v.appendChild(makeCopyButton(String(val), 'Copy value'));
+  }
+  row.appendChild(lab); row.appendChild(v); return row;
+}
+function doExtract(){
+  var raw = document.getElementById('jsonInput').value.trim();
+  if(!raw){ lastResults=[]; renderFallback([]); return; }
+  var data; try { data = JSON.parse(raw); } catch(err){
+    lastResults=[];
+    var out = document.getElementById('fallback-results');
+    out.innerHTML = '<div class="err-banner"><strong>Invalid JSON:</strong> '+esc(err.message)+'</div>';
+    out.classList.add('has-items');
+    return;
+  }
+  var items = findLineItems(data).map(function(it, i){ var ex = extractItem(it); ex.title = getTitle(it, 'Item '+(i+1)); return ex; });
+  lastResults = items;
+  renderFallback(items);
+}
+document.getElementById('extractBtn').addEventListener('click', doExtract);
+document.getElementById('clearBtn').addEventListener('click', function(){ document.getElementById('jsonInput').value=''; document.getElementById('charCount').textContent='0 chars'; lastResults=[]; renderFallback([]); });
+document.getElementById('sampleBtn').addEventListener('click', function(){
+  var sample = JSON.stringify({
+    token: "1muFsy",
+    item_count: 2,
+    items: [
+      { id: 40497587716179, title: "Custom Patch — Cap 2026",
+        properties: { "_Upload (Vector Files Preferred)": "https://ninja-services-production-ninjauploadss3bucket-zks2mguobhe4.s3.amazonaws.com/Ninja-Transfers04c8e822ee4a4fe092628f5403c3c6d9CAP-2026-new57____image_1779211889635_149.png", "_Terms Accepted": "Yes", "width": 1.88, "height": 1.11, "qty": 100 } },
+      { id: 40497587716180, title: "Impulse 2 Case Sticker",
+        properties: { "_Upload (Vector Files Preferred)": "https://ninja-services-production-ninjauploadss3bucket-zks2mguobhe4.s3.amazonaws.com/impulse-2-case-sticker____image_1778864681494_36.ai", "width": 3.5, "height": 2.0, "qty": 250 } }
+    ]
+  }, null, 2);
+  document.getElementById('jsonInput').value = sample;
+  document.getElementById('charCount').textContent = sample.length + ' chars';
+  doExtract();
+});
+document.getElementById('copyAllBtn').addEventListener('click', function(){
+  if(!lastResults.length) return;
+  navigator.clipboard.writeText(toCSV(lastResults));
+  var btn = document.getElementById('copyAllBtn');
+  btn.textContent = 'Copied ✓';
+  btn.classList.add('copied');
+  setTimeout(function(){ btn.textContent = 'Copy all (CSV)'; btn.classList.remove('copied'); }, 1400);
+});
+document.getElementById('jsonInput').addEventListener('input', function(e){ document.getElementById('charCount').textContent = e.target.value.length + ' chars'; });
+document.getElementById('jsonInput').addEventListener('keydown', function(e){ if((e.metaKey||e.ctrlKey) && e.key==='Enter'){ e.preventDefault(); doExtract(); } });
+</script>
+</body>
+</html>
